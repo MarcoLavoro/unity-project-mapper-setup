@@ -51,7 +51,7 @@ Then open a new Claude Code session. To have it in one project only, use `.claud
 To update it: `git -C "$HOME/.claude/skills/unity-project-mapper-setup" pull`. The folder must keep the name `unity-project-mapper-setup`.
 
 > [!NOTE]
-> The skill's instructions are in English; Claude answers in the language you write in. The phrases below have not been tested in a real session.
+> The skill's instructions are in English; Claude answers in the language you write in. The phrases below have not been tested one by one: the tests used other requests, in Italian ([see the results](#tests)).
 
 ## How to use it
 
@@ -63,6 +63,34 @@ Open the project and type `/unity-project-mapper-setup`, or:
 - "migrate the old PROJECT_MAP.md"
 
 If a map already exists it isn't rebuilt from scratch: reconfiguring and migrating keep its contents.
+
+## Tests
+
+**First request:** map a small made-up Unity project in Progressive mode (a small map that grows with the work), with all the choices already given.
+
+| What Claude did | Without the skill | With the skill |
+|---|---|---|
+| Created a map in the project root, as asked | 3 out of 3 | 3 out of 3 |
+| Listed, topic by topic, what is still to be explored | 0 out of 3 (two only noted that the scenes hadn't been opened) | **3 out of 3** |
+| Set up the status, the archive and the change log | 0 out of 3 | **3 out of 3** |
+| Left `CLAUDE.md` alone, as asked | 3 out of 3 | 3 out of 3 |
+
+Without the skill Claude also makes a readable map, but in its own format. `unity-project-mapper`, the skill that uses the map in later sessions, needs this one. So the comparison is partly unfair: without the skill, Claude can't know the format. It also costs about twice as much, once per project.
+
+**Second request:** "Migrate the project map to the new layout", with an old single-file map.
+
+| What Claude did | Without the skill | With the skill |
+|---|---|---|
+| Moved the map to the new layout | 0 out of 3: it asked what the new layout was | **3 out of 3** |
+| Kept the information from the old map | nothing to compare | 3 out of 3 |
+| Left the old files in place, without deleting them | 3 out of 3 | 3 out of 3 |
+
+The automatic judge said the information had been lost. We compared the old map line by line with the new files, and it was all there, sometimes in other words.
+
+**Does it start by itself?** Yes, every time.
+
+> [!NOTE]
+> These tests are small on purpose, so as not to burn tokens: 3 runs with the skill and 3 without for each case, with Sonnet, on made-up projects and requests in Italian. They are a hint, not proof. The scores came from an automatic judge and were then checked against the answers and the files. Claude had no terminal in these runs and the Unity Editor was not involved. Run on 29 December 2026 with Claude Code 2.1.358 on Windows.
 
 ## What's inside
 

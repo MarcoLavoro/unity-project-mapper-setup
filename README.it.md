@@ -61,6 +61,34 @@ Apri il progetto e scrivi `/unity-project-mapper-setup`, oppure:
 
 Se una mappa c'è già, non la rifà da capo: riconfigurazione e migrazione conservano i contenuti.
 
+## Prove
+
+**Prima richiesta:** mappare un piccolo progetto Unity inventato in modalità Progressive (una mappa piccola che cresce col lavoro), con tutte le scelte già date.
+
+| Cosa ha fatto Claude | Senza skill | Con la skill |
+|---|---|---|
+| Ha creato la mappa nella root del progetto, come chiesto | 3 su 3 | 3 su 3 |
+| Ha elencato, argomento per argomento, cosa resta da esplorare | 0 su 3 (due hanno solo segnalato di non aver aperto le scene) | **3 su 3** |
+| Ha preparato stato, archivio e registro delle modifiche | 0 su 3 | **3 su 3** |
+| Non ha toccato il `CLAUDE.md`, come chiesto | 3 su 3 | 3 su 3 |
+
+Anche senza skill Claude fa una mappa leggibile, ma in un formato suo. A `unity-project-mapper`, la skill che usa la mappa nelle sessioni dopo, serve questo. Il confronto quindi è in parte ingiusto: senza la skill, Claude non può conoscere il formato. Costa anche circa il doppio, una volta per progetto.
+
+**Seconda richiesta:** «Migra la mappa del progetto al nuovo layout», con una vecchia mappa in un file solo.
+
+| Cosa ha fatto Claude | Senza skill | Con la skill |
+|---|---|---|
+| Ha portato la mappa al nuovo formato | 0 su 3: ha chiesto quale fosse | **3 su 3** |
+| Ha conservato le informazioni della vecchia mappa | niente da confrontare | 3 su 3 |
+| Ha lasciato al loro posto i file vecchi, senza cancellarli | 3 su 3 | 3 su 3 |
+
+Secondo il giudice automatico le informazioni si erano perse. Abbiamo confrontato la vecchia mappa riga per riga con i file nuovi e c'erano tutte, a volte con altre parole.
+
+**Parte da sola?** Sì, tutte le volte.
+
+> [!NOTE]
+> Le prove sono piccole apposta, per non sprecare token: 3 con la skill e 3 senza per ogni caso, con Sonnet, su progetti e richieste inventati in italiano. Sono un indizio, non una dimostrazione. I voti li ha dati un giudice automatico, poi sono stati ricontrollati sulle risposte e sui file. In queste prove Claude non aveva il terminale e l'Editor di Unity non è stato usato. Fatte il 29 dicembre 2026 con Claude Code 2.1.358 su Windows.
+
 ## Cosa c'è dentro
 
 | File | A cosa serve |

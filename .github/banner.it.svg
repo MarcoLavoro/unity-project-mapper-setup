@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img">
+<title>unity-project-mapper-setup: Un progetto Unity mai visto, mappato in sette domande.</title>
+<rect width="1280" height="340" rx="18" fill="#14171f"/>
+<rect x="800" y="40" width="432" height="260" rx="14" fill="#1c212c" stroke="#323a4a" stroke-width="2" />
+<text x="64" y="92" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#6cb2f5" text-anchor="start">Skill per Claude Code</text>
+<text x="62" y="168" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="48" font-weight="700" fill="#f2f0ea" text-anchor="start">unity-project-mapper-setup</text>
+<text x="64" y="222" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="400" fill="#a3abba" text-anchor="start">Un progetto Unity mai visto,</text>
+<text x="64" y="258" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="400" fill="#a3abba" text-anchor="start">mappato in sette domande.</text>
+<text x="830" y="88" font-family="Consolas, 'SF Mono', Menlo, 'DejaVu Sans Mono', monospace" font-size="22" font-weight="700" fill="#f2f0ea" text-anchor="start">7 domande</text>
+<circle cx="841" cy="124" r="9" fill="none" stroke="#6cb2f5" stroke-width="2"/>
+<circle cx="841" cy="124" r="4" fill="#6cb2f5"/>
+<text x="864" y="130" font-family="Consolas, 'SF Mono', Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="400" fill="#a3abba" text-anchor="start">profondità</text>
+<text x="1202" y="130" font-family="Consolas, 'SF Mono', Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="400" fill="#f2f0ea" text-anchor="end">Standard</text>
+<circle cx="841" cy="165" r="9" fill="none" stroke="#6cb2f5" stroke-width="2"/>
+<circle cx="841" cy="165" r="4" fill="#6cb2f5"/>
+<text x="864" y="171" font-family="Consolas, 'SF Mono', Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="400" fill="#a3abba" text-anchor="start">scene</text>
+<text x="1202" y="171" font-family="Consolas, 'SF Mono', Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="400" fill="#f2f0ea" text-anchor="end">no</text>
+<circle cx="841" cy="206" r="9" fill="none" stroke="#6cb2f5" stroke-width="2"/>
+<circle cx="841" cy="206" r="4" fill="#6cb2f5"/>
+<text x="864" y="212" font-family="Consolas, 'SF Mono', Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="400" fill="#a3abba" text-anchor="start">MCP</text>
+<text x="1202" y="212" font-family="Consolas, 'SF Mono', Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="400" fill="#f2f0ea" text-anchor="end">no</text>
+<circle cx="841" cy="247" r="9" fill="none" stroke="#6cb2f5" stroke-width="2"/>
+<circle cx="841" cy="247" r="4" fill="#6cb2f5"/>
+<text x="864" y="253" font-family="Consolas, 'SF Mono', Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="400" fill="#a3abba" text-anchor="start">modo</text>
+<text x="1202" y="253" font-family="Consolas, 'SF Mono', Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="400" fill="#f2f0ea" text-anchor="end">progressivo</text>
+</svg>

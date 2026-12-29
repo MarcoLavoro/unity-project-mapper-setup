@@ -1,194 +1,195 @@
-# Discovery Mode — dettaglio
+# Discovery Mode — detail
 
-Caricato solo quando si mappa un progetto **da zero** (nessun `pmap/INDEX.md` esiste). Nell'uso normale (mappa già presente → skill `unity-project-mapper`) questo file NON serve: sta fuori dal corpo di SKILL.md per non pesare a ogni sessione.
+Opened only when a project is mapped **from scratch** (no `pmap/INDEX.md` exists). Sessions that use the map, the recurring case, do not need it: that is why it stays out of the body of SKILL.md.
 
-## Step 1: Conferma scope, location e opzioni con l'utente
+## Step 1: Confirm scope, location and options with the user
 
-Chiedi all'utente **tutte e 7 le scelte sotto**. Il tool `AskUserQuestion` accetta **max 4 domande per chiamata** → usa **più chiamate sequenziali** (es. prima 4 scelte, poi le restanti 3), **una scelta = una domanda separata**. NON comprimere due scelte distinte in una singola domanda multiSelect: ogni scelta resta una domanda propria con i suoi default. Ognuna ha un default: l'utente può accettarli in blocco. Presentale tutte, anche solo elencando «default: X» accanto: MCP, regola nel `CLAUDE.md` e auto-update cambiano file e abitudini dell'utente, quindi non si decidono in silenzio.
+Ask the user **all 7 choices below**. The `AskUserQuestion` tool accepts **max 4 questions per call** → split them over **several sequential calls** (e.g. 4 + 3), one choice = one separate question (two distinct choices in one multiSelect get confused). Each has a default and the user can accept them in one go, but all of them must be shown, even just with "default: X" next to them: MCP, the rule in `CLAUDE.md` and auto-update change the user's files and habits, so they are not decided silently.
 
-| # | Scelta | Default |
+| # | Choice | Default |
 |---|---|---|
 | 1.a | Depth (Quick/Standard/Deep) | Standard |
-| 1.b | Location del file (Root / `.claude`) | Root |
-| 1.c | Scene mapping (sì/no) | No |
-| 1.d | MCP (sì/no) | No (Sì se editor aperto) |
-| 1.e | Mappa Full o Progressive | Progressive |
-| 1.f | Regola "Mappa progetto" nel CLAUDE.md (sì/no) | Sì |
-| 1.g | Auto-update mappa (fine task / on commit / manuale) | Manuale |
+| 1.b | Location of the `pmap/` folder (Root / `.claude`) | Root |
+| 1.c | Scene mapping (yes/no) | No |
+| 1.d | MCP (yes/no) | No (Yes if the editor is open) |
+| 1.e | Full or Progressive map | Progressive |
+| 1.f | "Project map" rule in CLAUDE.md (yes/no) | Yes |
+| 1.g | Map auto-update (end of task / on commit / manual) | Manual |
 
-Dettaglio di ogni scelta:
+Detail of each choice:
 
 #### 1.a Depth
-Quanto deep andare. Determina profondità e token spesi:
 
-| Depth | Output size | Quando usarla |
+| Depth | Output | When |
 |---|---|---|
-| **Quick** | ~4 file topic, ~10k c totali | Progetti piccoli (<30 file C#), prototype, jam games. Solo scene flow + manager + package |
-| **Standard** | ~7-9 file topic, ~25k c totali | Default consigliato. Aggiunge: ScriptableObject types, dipendenze cross-system, pattern architetturale |
-| **Deep** | tutti i topic + sotto-topic, ~50k+ c totali (ogni file ≤ ~6000 c) | Progetti grossi, legacy, mission-critical. Aggiunge: ogni MonoBehaviour rilevante, asset paths, custom systems |
+| **Quick** | ~4 topic files, ~10k c in total | Small projects (<30 C# files), prototypes, jam games. Only scene flow + managers + packages |
+| **Standard** | ~7-9 topic files, ~25k c in total | Recommended default. Adds: ScriptableObject types, cross-system dependencies, architectural pattern |
+| **Deep** | all topics + sub-topics, ~50k+ c in total (every file ≤ ~6000 c) | Large, legacy, mission-critical projects. Adds: every relevant MonoBehaviour, asset paths, custom systems |
 
-Se l'utente non specifica, **proponi Standard** e procedi.
+If they do not say, **propose Standard**.
 
-#### 1.b Location della cartella `pmap/`
+#### 1.b Location of the `pmap/` folder
 
-Dove salvare la cartella generata (la scelta è permanente per questo progetto). Tutti i file (`INDEX`, `map/*.md`, `STATUS`, `STATUS.archive`, `CHANGELOG`) stanno **dentro `pmap/`**.
+Where to save the generated folder (the choice is permanent for this project). All the files (`INDEX`, `map/*.md`, `STATUS`, `STATUS.archive`, `CHANGELOG`) live **inside `pmap/`**.
 
-| Location | Path | Committabile? | Quando usarla |
+| Location | Path | Committable? | When |
 |---|---|---|---|
-| **Root (committata)** | `<UnityProjectRoot>/pmap/` | ✅ Sì | Default consigliato. Condivisa col team via git. Il team intero parte dalla stessa mappa |
-| **`.claude/` (locale)** | `<UnityProjectRoot>/.claude/pmap/` | ❌ No (gitignore consigliato) | Mappa personale, non vuoi "inquinare" il repo, lavori da solo, o non hai permessi di scrittura |
+| **Root (committed)** | `<UnityProjectRoot>/pmap/` | ✅ Yes | Recommended default. Shared with the team through git |
+| **`.claude/` (local)** | `<UnityProjectRoot>/.claude/pmap/` | ❌ No (gitignore recommended) | Personal map, to keep the repo clean, or no write permission on the root |
 
-Se l'utente non specifica, **proponi Root** (committata) come default — è il caso d'uso più frequente.
+If they do not say, **propose Root**.
 
-#### 1.c Scene mapping (sì / no)
+#### 1.c Scene mapping (yes / no)
 
-Se mappare anche la **scene composition** (§2.5): gerarchia GameObject + componenti + cablaggi `[SerializeField]` delle scene critiche.
+Whether to map the **scene composition** too (§2.5): GameObject hierarchy + components + `[SerializeField]` wiring of the critical scenes.
 
-| Opzione | Quando |
+| Option | When |
 |---|---|
-| **Sì** | Progetti con wiring Inspector pesante (UI VR, canvas WorldSpace, gaze, interactor). Lì si perde tempo |
-| **No** (default) | Progetti code-centrici dove le scene contano poco. Risparmia token |
+| **Yes** | Projects with heavy Inspector wiring (VR UI, WorldSpace canvases, gaze, interactors). That is where time gets lost |
+| **No** (default) | Code-centric projects where scenes matter little. Saves tokens |
 
-È il punto più costoso in token → opt-in, scope stretto. Se non specifica, **proponi No** (topic 2.5 = `n/a` in INDEX, nessun file).
+It is the most expensive point in tokens → opt-in, tight scope. If they do not say, **propose No** (topic 2.5 = `n/a` in INDEX, no file).
 
-#### 1.d MCP (sì / no)
+#### 1.d MCP (yes / no)
 
-Se l'editor Unity è aperto col bridge unity-mcp, Claude può usarlo per estrarre scene/wiring/metadata in modo più economico e accurato (no parsing YAML, no guid). Vedi `../unity-project-mapper/references/mcp-extraction.md`.
+If the Unity editor is open with the unity-mcp bridge, Claude can use it to extract scenes/wiring/metadata more cheaply and accurately (no YAML parsing, no guids). See `../unity-project-mapper/references/mcp-extraction.md`.
 
-| Opzione | Quando |
+| Option | When |
 |---|---|
-| **Sì** | Editor aperto durante il mapping. Preferito per §2.5 e metadata |
-| **No** (default) | Editor chiuso, CI, headless. Si usa parsing file |
+| **Yes** | Editor open during the mapping. Preferred for §2.5 and metadata |
+| **No** (default) | Editor closed, CI, headless. Files are parsed |
 
-Se non specifica, **proponi No** (più portabile); se rilevi che l'editor è aperto, suggerisci Sì.
+If they do not say, **propose No** (more portable); if you find that the editor is open, suggest Yes.
 
-#### 1.e Mappa intera o progressiva
+#### 1.e Full or progressive map
 
-Come costruire la mappa:
-
-| Opzione | Comportamento | Token |
+| Option | Behaviour | Tokens |
 |---|---|---|
-| **Progressive** (default consigliato) | Seed minimo ora (metadata + scene list + entry), poi cresce coi task (Grow). Sezioni non toccate = ⬜, senza file | Spesa diluita, paghi solo ciò che tocchi |
-| **Full** | Mappa tutto subito secondo depth | Spesa grossa una-tantum |
+| **Progressive** (recommended default) | Minimal seed now (metadata + scene list + entry), then it grows with the tasks (Grow). Untouched topics = ⬜, no file | Cost spread out, you pay only for what you touch |
+| **Full** | Maps everything at once according to depth | Large one-off cost |
 
-Se non specifica, **proponi Progressive** — allineato a "un task a sessione" e al risparmio token. Eccezione: se l'utente chiede esplicitamente "mappa completa / voglio sapere tutto" → Full.
+If they do not say, **propose Progressive** — in line with "one task per session" and with saving tokens. Exception: if the user explicitly asks for a "complete map / I want to know everything" → Full.
 
-#### 1.f Regola "Mappa progetto" nel CLAUDE.md (sì / no)
+#### 1.f "Project map" rule in CLAUDE.md (yes / no)
 
-Aggiungi al `CLAUDE.md` del progetto la regola che punta a `pmap/INDEX.md` (template `../unity-project-mapper/assets/claude-rule-mappa.md`). È l'unico aggancio *always-on* che fa leggere la mappa all'avvio, prima ancora che la skill si attivi — quindi è l'unica cosa che la skill di mapping ha titolo di scrivere nel CLAUDE.md (la sua interfaccia). Le regole di *come lavorare* (gate, stop-to-test) NON sono compito di questa skill: stanno native nel CLAUDE.md Unity.
+Add to the project's `CLAUDE.md` the rule that points to `pmap/INDEX.md` (template `../unity-project-mapper/assets/claude-rule-mappa.md`). It is the only *always-on* hook-up that gets the map read at start, even before the skill activates — so it is the only thing the mapping skill is entitled to write in CLAUDE.md (its interface).
 
-| Opzione | Comportamento |
+| Option | Behaviour |
 |---|---|
-| **Sì** (default) | Appendi la regola come **nuova regola numerata** in fondo al `CLAUDE.md` (numero = max heading `## <n>.` esistente + 1), col path secondo la location scelta in 1.b. Idempotente (vedi Step 4). Chiedi conferma prima di scrivere |
-| **No** | Non toccare il CLAUDE.md. La mappa resta consultabile ma nessun aggancio all'avvio: dovrai dire tu "leggi `pmap/INDEX.md`" |
+| **Yes** (default) | Append the rule as a **new numbered rule** at the end of `CLAUDE.md` (number = highest existing `## <n>.` heading + 1), with the path of the location chosen in 1.b. Idempotent (see Step 4). Ask for confirmation before writing |
+| **No** | Do not touch CLAUDE.md. The map can still be consulted but nothing loads it at start: the user will have to say "read `pmap/INDEX.md`" |
 
-Se non specifica, **proponi Sì**: senza questa regola nessuno legge `pmap/INDEX.md` all'avvio finché non lo chiedi tu. Ma non scrivere mai sul CLAUDE.md senza conferma.
+If they do not say, **propose Yes**: without this rule nobody reads the map at start. `CLAUDE.md` belongs to the user: write to it only after their confirmation.
 
-#### 1.g Auto-update della mappa (quando aggiornarla)
+> **Optional workflow rules** (anti-correction gate + stop-to-test, `../unity-project-mapper/assets/workflow-rules.md`): they are rules about *how to work*, separate from the mapping. They are not part of the 7 questions and are not proposed: they are installed only if the user asks for them ("add the workflow rules too"). Installation and removal → `reconfigure-protocol.md` §H.
 
-Quando mantenere i file di `pmap/` sincronizzati. Più opzioni combinabili:
+#### 1.g Map auto-update (when to update it)
 
-| Opzione | Comportamento |
+When to keep the `pmap/` files in sync with the code.
+
+| Option | Behaviour |
 |---|---|
-| **A fine task** (consigliato) | A fine di ogni task (skill `unity-project-mapper`) Claude aggiorna mappa + status **da solo**, senza che tu lo chieda: sezioni toccate, marcatori, riga CHANGELOG, STATUS. In-sessione, zero hook |
-| **On commit** | Hook git che ricorda/forza l'update al `git commit` (setup → leggi `references/auto-update-setup.md`) |
-| **Manuale** (default se non scegli) | Aggiorni quando vuoi, o quando Claude rileva drift |
+| **At end of task** | At the end of every task Claude updates map and status **by itself**, without being asked: topics touched, markers, CHANGELOG row, STATUS. In session, no hook. With a Progressive map it is the choice that makes it grow |
+| **On commit** | Git hook that reminds or runs the update at `git commit` (setup → `auto-update-setup.md`) |
+| **Manual** (default) | You update when you want, or when Claude notices drift |
 
-Se scegli **A fine task**: completato il lavoro, Claude esegue sempre Grow/Update e il re-check scene list (`../unity-project-mapper/references/grow.md`) senza chiedere conferma. È ciò che rende la mappa sempre pronta per la sessione dopo.
+The default stays **Manual** because it is the only option that does not change how sessions behave without the user having chosen it. With **At end of task**, once the work is complete, Claude runs Grow/Update and the scene list check (`../unity-project-mapper/references/grow.md` §Auto-update) without asking for confirmation: that is what leaves the map ready for the next session.
 
-#### Sessione non interattiva (`-p`, subagent, background)
+Values written in the `Auto-update` field of INDEX: `at end of task` / `on commit` / `manual`.
 
-Non puoi fare domande: usa i default qui sotto e non toccare nulla che richieda consenso. Non è la modalità di permessi «auto»: lì l'utente c'è, e le 7 domande si fanno.
+#### Non-interactive session (`-p`, subagent, background)
+
+You cannot ask questions: use the defaults and touch nothing that needs consent. It is not the "auto" permission mode: there the user is present, and the 7 questions are asked.
 - **Depth**: Standard
-- **Location**: Root. `.claude/` solo se Root non è scrivibile.
-- **Scene mapping**: off (è il punto più costoso in token).
-- **MCP**: off, a meno che il pre-check di `../unity-project-mapper/references/mcp-extraction.md` confermi Editor aperto e server collegato.
-- **Mode**: **Progressive** (Seed) — non spendere il discovery completo senza mandato.
-- **Regola Mappa progetto**: non scriverla nel `CLAUDE.md`: è un file dell'utente. La mappa resta consultabile da `pmap/INDEX.md`.
-- **Auto-update**: Manuale. Nessun hook git.
-- **Hook di guardia e preflight Play**: non installarli.
+- **Location**: Root. `.claude/` only if Root is not writable.
+- **Scene mapping**: off (it is the most expensive point in tokens).
+- **MCP**: off, unless the pre-check in `../unity-project-mapper/references/mcp-extraction.md` confirms the Editor open and the server connected.
+- **Mode**: **Progressive** (Seed) — do not spend the full discovery without a mandate.
+- **Project map rule**: do not write it in `CLAUDE.md`: it is the user's file. The map can still be consulted from `pmap/INDEX.md`.
+- **Auto-update**: Manual. No git hook.
+- **Guard hook and Play preflight**: do not install them.
 
-Nel report finale elenca cosa non è stato fatto per mancanza di consenso e come attivarlo («riconfigura unity-project-mapper»).
+In the final report list what was not done for lack of consent and how to turn it on ("reconfigure unity-project-mapper").
 
-## Step 2: Segui il discovery protocol
+## Step 2: Follow the discovery protocol
 
-`../unity-project-mapper/references/discovery-protocol.md` è lungo. **Non leggerlo intero**: in testa ha un indice fase → topic; leggi solo le fasi che la tua depth/mode esegue (`Grep` sul titolo `## Phase N` o `### N.M`, poi `Read` con offset). Quali fasi:
+`../unity-project-mapper/references/discovery-protocol.md` is long. **Do not read it whole**: it has a phase → topic index at the top; read only the phases your depth/mode runs (`Grep` on the heading `## Phase N` or `### N.M`, then `Read` with offset). Which phases:
 
-| Mode / Depth | Leggi dal protocollo |
+| Mode / Depth | Read from the protocol |
 |---|---|
-| **Progressive (Seed)** | Pre-flight + Phase 0 + Phase 1 + Phase 2.1/2.3. Topic 1 ✅, 2 🟡 con `Da esplorare:`, resto ⬜ senza file |
+| **Progressive (Seed)** | Pre-flight + Phase 0 + Phase 1 + Phase 2.1/2.3. Topic 1 ✅, 2 🟡 with `To explore:`, the rest ⬜ with no file |
 | **Quick** | Pre-flight + Phase 1 + Phase 2 (2.1-2.3) + Phase 3.1 + Phase 4.1-4.2 |
-| **Standard** | Pre-flight + Phase 1-5 (incl. fase 3.6 DI se c'è un framework DI; **fase 3.7 VR** se la fase 1.3 rileva XR → topic 3.6) |
-| **Deep** | tutto (incl. fase 3.7 VR se XR) |
-| **Grow** (espandi 1 topic) | solo la fase di quel topic (tabella topic → fase in `../unity-project-mapper/references/grow.md`; es. topic 3.6 ⬜ + XR rilevato → fase 3.7) |
+| **Standard** | Pre-flight + Phases 1-5 (incl. phase 3.6 DI if there is a DI framework; **phase 3.7 VR** if phase 1.3 finds XR → topic 3.6) |
+| **Deep** | everything (incl. phase 3.7 VR if XR) |
+| **Grow** (expand 1 topic) | only that topic's phase (topic → phase table in `../unity-project-mapper/references/grow.md`; e.g. topic 3.6 ⬜ + XR found → phase 3.7) |
 
-Poi:
-- **Mode Progressive** → esegui solo **Phase 0 (Seed)**: scheletro minimo, resto ⬜. Crescerà coi task (Grow).
-- **Mode Full** → esegui le fasi 1→6 filtrate per depth.
-- **Scene mapping = on** → includi il topic 2.5 (subito se Full, on-demand se Progressive); leggi Phase 2.5.
+Then:
+- **Progressive mode** → run only **Phase 0 (Seed)**: minimal skeleton, the rest ⬜. It will grow with the tasks (Grow).
+- **Full mode** → run phases 1→6 filtered by depth.
+- **Scene mapping = on** → include topic 2.5 (at once if Full, on demand if Progressive); read Phase 2.5.
+- **MCP = on** → prefer the MCP tools: read `../unity-project-mapper/references/mcp-extraction.md` and run its pre-check first (the tool names depend on the installed server).
 
-I **marcatori di copertura** (⬜/🟡/✅) vivono **solo in `INDEX.md`** (routing table), non nei file `map/`.
-- **MCP = on** → preferisci i tool MCP: leggi `../unity-project-mapper/references/mcp-extraction.md` e fai prima il suo pre-check (i nomi dei tool dipendono dal server installato).
+The **coverage markers** (⬜/🟡/✅) live **only in `INDEX.md`** (routing table), not in the `map/` files. When a topic is ⬜, 🟡 or ✅ → `../unity-project-mapper/references/grow.md` §The markers.
 
-## Step 3: Riconosci pattern Unity (solo quando esplori l'architettura)
+## Step 3: Recognise Unity patterns (only when you explore the architecture)
 
-Leggi `../unity-project-mapper/references/unity-patterns.md` **solo quando esplori davvero §3 Architecture** — cioè in Mode Full, o in Grow quando un task tocca §3 — e solo la sezione che serve. Serve a riconoscere pattern comuni (URP vs HDRP, Input System, Addressables, Singleton, ECS, DI framework).
+Read `../unity-project-mapper/references/unity-patterns.md` **only when you really explore §3 Architecture** — that is in Full mode, or in Grow when a task touches §3 — and only the section you need. It is there to recognise common patterns (URP vs HDRP, Input System, Addressables, Singleton, ECS, DI frameworks).
 
-**NON leggerlo al Seed**: il Seed non mappa l'architettura, quindi la libreria pattern sarebbe spesa inutile. Caricala quando ti serve, non prima.
+**Do NOT read it at the Seed**: the Seed does not map the architecture, so the pattern library would be wasted. Load it when you need it, not before.
 
-## Step 4: Genera la cartella `pmap/`
+## Step 4: Generate the `pmap/` folder
 
-Crea la cartella `pmap/` nella location scelta in Step 1.b e genera i file dai template:
+Create the `pmap/` folder in the location chosen in Step 1.b and generate the files from the templates:
 - Root → `<UnityProjectRoot>/pmap/`
-- `.claude/` → `<UnityProjectRoot>/.claude/pmap/` (crea le cartelle se mancano)
+- `.claude/` → `<UnityProjectRoot>/.claude/pmap/` (create the folders if missing)
 
-| File | Template | Note |
+| File | Template | Notes |
 |---|---|---|
-| `INDEX.md` | `../unity-project-mapper/assets/index_template.md` | Frontmatter (Location, Depth, Mode, Scene, MCP, **Auto-update**, Project, Date) + routing con **copertura** ⬜/🟡/✅ per topic + "DA QUI" |
-| `map/N-topic.md` | `../unity-project-mapper/assets/topic_template.md` | **Un file per topic esplorato**; Progressive lascia ⬜ in INDEX (nessun file) i topic non esplorati |
-| `STATUS.md` + `STATUS.archive.md` | `../unity-project-mapper/assets/project_status_template.md` | STATUS solo task corrente; backlog e topic ⬜ ("Aree Grow") → archivio |
-| `CHANGELOG.md` | `../unity-project-mapper/assets/changelog_template.md` | Prima riga: "Mappa generata" |
+| `INDEX.md` | `../unity-project-mapper/assets/index_template.md` | Frontmatter (Location, Depth, Mode, Scene, MCP, **Auto-update**, Project, Date) + routing with **coverage** ⬜/🟡/✅ per topic + "START HERE" |
+| `map/N-topic.md` | `../unity-project-mapper/assets/topic_template.md` | **One file per explored topic**; Progressive leaves unexplored topics ⬜ in INDEX (no file) |
+| `STATUS.md` + `STATUS.archive.md` | `../unity-project-mapper/assets/project_status_template.md` | STATUS current task only; backlog and ⬜ topics ("Grow areas") → archive |
+| `CHANGELOG.md` | `../unity-project-mapper/assets/changelog_template.md` | First row: "Map generated" |
 
-La copertura e il frontmatter stanno **solo in INDEX** (non duplicati nei file `map/`). Il campo `Auto-update` registra la scelta 1.g così le sessioni future la rispettano senza richiederla. Topic 2.5 (Scene composition) e 3.6 (VR) sono condizionali: se non applicabili (Scene mapping off / progetto non-XR) marcali `n/a` in INDEX invece di ⬜.
-**Regole sempre valide** (SKILL.md di `unity-project-mapper`): un file per topic, mai `MAP.md`; soglie in caratteri (topic ~6000 c → sotto-topic `map/N.M-….md` + riga in INDEX; 2.5 → un file per scena, 3 → un file per critical system); stile voce `File.cs:riga` + una riga, niente paragrafi.
+Coverage and frontmatter live **only in INDEX** (not duplicated in the `map/` files). The `Auto-update` field records choice 1.g so that future sessions respect it without asking again. Topics 2.5 (Scene composition) and 3.6 (VR) are conditional: if they do not apply (Scene mapping off / non-XR project) mark them `n/a` in INDEX instead of ⬜.
+The Rules of `../unity-project-mapper/SKILL.md` apply: one file per topic, never `MAP.md`; limits in characters (topic ~6000 c → sub-topic `map/N.M-….md` + row in INDEX; 2.5 → one file per scene, 3 → one file per critical system); `File.cs:line` entries + one line, no paragraphs.
 
-Se **Step 1.f = Sì**, appendi la regola "Mappa progetto" al `CLAUDE.md` del progetto — con **numero dinamico** e **check di idempotenza**:
-1. Leggi il `CLAUDE.md`. Se non esiste → non crearlo solo per questa regola (da sola serve a poco senza le altre regole di progetto): segnalalo e chiedi all'utente se crearne uno minimale.
-2. Cerca un heading `## <n>. Mappa progetto`.
-   - **Presente** → già installata. NON ri-appendere; al più aggiorna il path se hai cambiato location. Segnala "regola già presente".
-   - **Assente** → calcola `N` = (massimo numero tra gli heading `## <n>. …`) + 1; prendi `../unity-project-mapper/assets/claude-rule-mappa.md`, sostituisci `{{N}}` con `N` e `{{PMAP}}` col path della location (1.b: `pmap` oppure `.claude/pmap`); appendi in fondo.
-3. Chiedi conferma prima di scrivere sul `CLAUDE.md` dell'utente.
+If **Step 1.f = Yes**, append the "Project map" rule to the project's `CLAUDE.md` — with a **dynamic number** and an **idempotency check**:
+1. Read `CLAUDE.md`. If it does not exist → do not create it just for this rule (on its own it is of little use without the other project rules): report it and ask the user whether to create a minimal one.
+2. Look for a heading `## <n>. Project map` or `## <n>. Mappa progetto` (same rule, Italian version).
+   - **Present** → already installed. Do NOT append it again; at most update the path if you changed location. Report "rule already present".
+   - **Absent** → compute `N` = (highest number among the `## <n>. …` headings) + 1; from `../unity-project-mapper/assets/claude-rule-mappa.md` take **only the block in the language of the `CLAUDE.md`** (English if in doubt), replace `{{N}}` with `N` and `{{PMAP}}` with the path of the location (1.b: `pmap` or `.claude/pmap`); append it at the end.
+3. Ask for confirmation before writing to the user's `CLAUDE.md`.
 
-(L'heading `## <n>. Mappa progetto` fa da sentinella — zero marker aggiunti. Se il CLAUDE.md non usa numeri, appendi come heading non numerato `## Mappa progetto`. La numerazione non si riallinea da sola se in futuro inserisci una regola *in mezzo*: è il prezzo dello stile numerato, ininfluente perché la regola sta in fondo.)
+(The heading acts as a sentinel — zero markers added. If the CLAUDE.md does not use numbers, append it as an unnumbered heading: `## Project map` or `## Mappa progetto`. The numbering does not realign by itself if you later insert a rule *in the middle*: it is the price of the numbered style, and it does not matter because the rule is at the end.)
 
-## Step 4-bis: hook di guardia (opt-in)
+## Step 4-bis: guard hooks (opt-in)
 
-Due hook, indipendenti:
+Two hooks, independent of each other:
 
-- **Guardia pmap** (`housekeeping-check.ps1` o `.sh`, blocco in `../unity-project-mapper/assets/pmap-guard-hook.json`). Gli avvisi `PMAP GONFIO` / `SFORATO` / `COPERTURA` / `INDICE` / `VECCHIO` esistono solo se è installato: senza, le soglie restano una regola scritta.
-- **Preflight Play** (`../unity-project-mapper/assets/preflight-play.ps1`, `PreToolUse` sul tool che manda l'editor in Play): progetto aperto / assembly stale / scena attesa prima di ogni Play. Di default avvisa; con `-Block` nega il Play finché l'ambiente non è a posto (decisione dell'utente). Serve un server MCP Unity: il `matcher` è il nome del suo tool (`../unity-project-mapper/references/mcp-extraction.md` §Quale server MCP). Blocco da incollare e parametri nell'header dello script.
+- **pmap guard** (`housekeeping-check.ps1` or `.sh`, block in `../unity-project-mapper/assets/pmap-guard-hook.json`). The `PMAP BLOATED` / `OVERSIZE` / `COVERAGE` / `UNINDEXED` / `LEGACY` warnings exist only if it is installed: without it, the limits remain a written rule.
+- **Preflight Play** (`../unity-project-mapper/assets/preflight-play.ps1`, `PreToolUse` on the tool that sends the editor into Play): open project / stale assembly / expected scene before every Play. By default it warns; with `-Block` it denies the Play until the environment is in order (the user's decision). It needs a Unity MCP server: the `matcher` is the name of its tool (`../unity-project-mapper/references/mcp-extraction.md` §Which Unity MCP server). Block to paste and parameters in the script header.
 
-Proponili **una volta**, in una riga ciascuno («installo l'hook che controlla la dimensione dei file della mappa? Aggiunge due voci alle impostazioni locali del progetto»). Il preflight solo con `MCP: on`: senza un server MCP non c'è un tool di Play da intercettare.
+Propose them **once**, one line each ("shall I install the hook that checks the size of the map files? It adds two entries to the project's local settings"). The preflight only with `MCP: on`: without an MCP server there is no Play tool to intercept.
 
-- Sì → guardia pmap: `../unity-project-mapper/references/hook-setup.md` §Installazione (su macOS e Linux: §macOS e Linux). Preflight: blocco e parametri nell'intestazione dello script, da accodare allo stesso `.claude/settings.local.json` senza sovrascrivere ciò che c'è.
-- No → non insistere; nel report scrivi che si attivano con «allinea unity-project-mapper».
-- Sessione non interattiva → non installare.
+- Yes → pmap guard: `../unity-project-mapper/references/hook-setup.md` §Installation (on macOS and Linux: §macOS and Linux). Preflight: block and parameters in the script header, to be appended to the same `.claude/settings.local.json` without overwriting what is there.
+- No → do not insist; in the report write that they are turned on with "align unity-project-mapper".
+- Non-interactive session → do not install.
 
-La stessa regola del consenso vale ovunque (riconfigurazione, migrazione): è scritta in `hook-setup.md` §Consenso.
+The same consent rule applies everywhere (reconfiguration, migration): it is written in `hook-setup.md` §Consent.
 
-## Step 5: Conferma con l'utente
+## Step 5: Confirm with the user
 
-**Se l'utente è disponibile** (modalità interattiva):
-Mostra la mappa generata e chiedi:
-- "Ti sembra corretta? C'è qualcosa di critico che ho perso?"
-- "Vuoi che aggiunga sezioni specifiche?"
+**If the user is available** (interactive mode):
+Show the generated map and ask:
+- "Does it look right to you? Is there anything critical I missed?"
+- "Do you want me to add specific sections?"
 
-Lascia che l'utente arricchisca con conoscenza tribale (lessons learned, gotcha specifici, "non toccare X perché Y").
+Let the user enrich it with tribal knowledge (lessons learned, specific gotchas, "don't touch X because Y").
 
-**Sessione non interattiva** (`-p`, subagent, background):
-Non fermarti a chiedere. Inferisci dalle evidenze del codice e marca esplicitamente come "speculative":
-- Lessons learned → scrivi "**[Inferito dall'analisi]**: ..." prima di ogni entry
-- Things to NOT touch → basa sulle complessità rilevate (FSM, partial classes, DI ordering)
-- Convenzioni → estraile dai pattern di naming osservati nel codice
+**Non-interactive session** (`-p`, subagent, background):
+Do not stop to ask. Infer from the evidence in the code and mark it explicitly as "speculative":
+- Lessons learned (topic 7) → write "**[Inferred from the analysis]**: ..." before every entry
+- Things to NOT touch (topic 8) → base it on the complexities found (FSMs, partial classes, DI ordering)
+- Conventions → extract them from the naming patterns observed in the code
 
-Aggiungi nel "DA QUI" di `INDEX.md` una nota: *"Topic 7 e 8 generati automaticamente senza input umano. Validare con il team."*
+Add a note to the "START HERE" of `INDEX.md`: *"Topics 7 and 8 generated automatically without human input. Validate them with the team."*

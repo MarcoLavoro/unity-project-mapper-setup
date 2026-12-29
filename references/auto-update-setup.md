@@ -1,17 +1,17 @@
-# Setup Auto-Update on Commit
+# Auto-Update on Commit setup
 
-Si apre solo quando l'utente sceglie **on commit** in Step 1.g. Sta fuori dal corpo di SKILL.md perché serve di rado.
+Opened only when the user chooses **on commit** in Step 1.g. It stays out of the body of SKILL.md because it is rarely needed.
 
-Proponi i **3 approcci** e lascia scegliere all'utente. Un hook git è un file suo: si scrive solo dopo il suo sì.
+Offer the **3 approaches** and let the user choose. A git hook is the user's file: write it only after their yes.
 
-## Approccio A — Git pre-commit hook con reminder (consigliato, semplice)
+## Approach A — Git pre-commit hook with a reminder (recommended, simple)
 
-Non chiama Claude (costerebbe a ogni commit): **ferma il commit se la mappa è rimasta indietro** rispetto ai file in commit.
+It does not call Claude (that would cost at every commit): it **stops the commit if the map has fallen behind** the files being committed.
 
-**Dove metterlo.** `.git/hooks/` non è versionata: un hook lì vale solo per questo clone.
-- Solo per te → `.git/hooks/pre-commit`.
-- Per il team → cartella tracciata, es. `.githooks/pre-commit`, e in ogni clone `git config core.hooksPath .githooks`. Attenzione: con `core.hooksPath` impostato git ignora gli hook in `.git/hooks/`.
-- Il progetto usa già un gestore di hook (husky, lefthook, pre-commit) o ha già un `pre-commit` → aggiungi il controllo lì, non sovrascrivere.
+**Where to put it.** `.git/hooks/` is not versioned: a hook there applies to this clone only.
+- Just for you → `.git/hooks/pre-commit`.
+- For the team → a tracked folder, e.g. `.githooks/pre-commit`, and in every clone `git config core.hooksPath .githooks`. Careful: with `core.hooksPath` set, git ignores the hooks in `.git/hooks/`.
+- The project already uses a hook manager (husky, lefthook, pre-commit) or already has a `pre-commit` → add the check there, do not overwrite.
 
 ```bash
 #!/bin/bash
@@ -36,10 +36,10 @@ if [ -n "$ARCH_CHANGED" ]; then
     MAP_STAGED=$(git diff --cached --name-only | grep -E "^${PMAP_DIR}/")
     if [ -z "$MAP_STAGED" ]; then
         echo ""
-        echo "Mappa ($PMAP_DIR) non aggiornata"
-        echo "   Hai modificato file architetturali ma non la mappa."
-        echo "   Chiedi a Claude: 'aggiorna la mappa del progetto', poi: git add $PMAP_DIR"
-        echo "   Per saltare questo check: git commit --no-verify"
+        echo "Map ($PMAP_DIR) not updated"
+        echo "   You changed architectural files but not the map."
+        echo "   Ask Claude: 'update the project map', then: git add $PMAP_DIR"
+        echo "   To skip this check: git commit --no-verify"
         echo ""
         exit 1
     fi
@@ -48,49 +48,49 @@ fi
 exit 0
 ```
 
-Rendilo eseguibile (`chmod +x <file>`; su Windows con Git Bash non serve) e provalo con un commit di prova.
+Make it executable (`chmod +x <file>`; not needed on Windows with Git Bash) and try it with a test commit.
 
-**Vantaggi**: nessun costo in token (è solo bash), promemoria forte, si scavalca con `--no-verify` quando serve.
-**Limiti**: guarda solo *se* la mappa è nel commit, non se è corretta. Con la mappa in `.gitignore` non controlla nulla: lì l'auto-update utile è «a fine task».
+**Advantages**: no token cost (it is only bash), strong reminder, can be bypassed with `--no-verify` when needed.
+**Limits**: it only looks at *whether* the map is in the commit, not whether it is correct. With the map in `.gitignore` it checks nothing: there the useful auto-update is "at end of task".
 
-## Approccio B — Claude Code lanciato dal commit (più potente, costoso)
+## Approach B — Claude Code launched by the commit (more powerful, expensive)
 
-Stesso hook dell'approccio A, ma al posto del blocco che ferma il commit (da `echo ""` a `exit 1`) aggiorna la mappa e la aggiunge al commit:
+Same hook as approach A, but instead of the block that stops the commit (from `echo ""` to `exit 1`) it updates the map and adds it to the commit:
 
 ```bash
         FILES=$(git diff --cached --name-only | tr '\n' ' ')
-        claude -p "Usa la skill unity-project-mapper. Leggi $PMAP_DIR/INDEX.md e applica un update mirato ai soli topic toccati da questi file in commit: $FILES. Non rigenerare l'intera mappa e non fare altro." --permission-mode acceptEdits \
+        claude -p "Use the unity-project-mapper skill. Read $PMAP_DIR/INDEX.md and apply a targeted update only to the topics touched by these files being committed: $FILES. Do not regenerate the whole map and do nothing else." --permission-mode acceptEdits \
           && git add "$PMAP_DIR"
 ```
 
-**Vantaggi**: aggiornamento davvero automatico.
-**Svantaggi**: costa token a ogni commit e lo rallenta; richiede la CLI `claude` configurata. Non provato end-to-end: fai un commit di prova prima di affidartici.
+**Advantages**: a truly automatic update.
+**Drawbacks**: it costs tokens at every commit and slows it down; it needs the `claude` CLI configured. Not tested end to end: make a test commit before relying on it.
 
-## Approccio C — Manual reminder pattern (zero setup)
+## Approach C — Manual reminder pattern (zero setup)
 
-Nessun hook. L'utente aggiunge nel proprio `CLAUDE.md` (o lo fa Claude, se glielo chiede):
+No hook. The user adds this to their own `CLAUDE.md` (or Claude does, if asked):
 
 ```markdown
-## Workflow commit
+## Commit workflow
 
-Prima di ogni `git commit` significativo:
-1. Chiedi a Claude: "controlla se la mappa (pmap/) è ancora coerente"
-2. Se rileva drift, applica update mirato
-3. Includi la cartella `pmap/` nel commit
+Before every significant `git commit`:
+1. Ask Claude: "check whether the map (pmap/) is still consistent"
+2. If it finds drift, apply a targeted update
+3. Include the `pmap/` folder in the commit
 ```
 
-**Vantaggi**: zero setup, zero costi automatici.
-**Svantaggi**: dipende dalla disciplina umana.
+**Advantages**: zero setup, zero automatic costs.
+**Drawbacks**: it depends on human discipline.
 
-## Quale scegliere?
+## Which one to choose?
 
-| Caso | Consigliato |
+| Case | Recommended |
 |---|---|
-| Progetto solo, vuoi promemoria | **A** in `.git/hooks/` |
-| Team, vuoi che valga per tutti | **A** in `.githooks/` + `core.hooksPath` in ogni clone |
-| Hai la CLI + budget token | **B** |
-| Tocco il progetto raramente, o mappa in `.gitignore` | **C** |
+| Solo project, you want a reminder | **A** in `.git/hooks/` |
+| Team, you want it to apply to everyone | **A** in `.githooks/` + `core.hooksPath` in every clone |
+| You have the CLI + a token budget | **B** |
+| You rarely touch the project, or the map is in `.gitignore` | **C** |
 
-Default consigliato: **A**.
+Recommended default: **A**.
 
-Nota: l'opzione **a fine task** di Step 1.g non usa questo file — è gestita in-skill (`unity-project-mapper`, `references/grow.md` §Auto-update), senza hook di commit.
+Note: the **at end of task** option of Step 1.g does not use this file — it is handled in-skill (`unity-project-mapper`, `references/grow.md` §Auto-update), with no commit hook.
